@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: devconnect-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: API_URL
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
