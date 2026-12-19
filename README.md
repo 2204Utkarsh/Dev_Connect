@@ -1,58 +1,225 @@
 # DevConnect 2.0
-MERN developer collaboration platform — continuation of the original DevConnect ZIP.
 
-## Upgrade your existing installation (Windows)
-1. Stop both old DevConnect terminals with Ctrl+C. Keep the original folder untouched as a backup. Back up important MongoDB data before upgrading; the application supports account/content deletion, which is irreversible without a backup.
-2. Extract this archive into a NEW folder named DevConnect-v2. Open that folder in VS Code.
-3. Copy the **existing** `server/.env` from the working v1 folder into the new server folder. Do NOT copy `node_modules`. Keep the exact Atlas URI, JWT secret, and database name. The models preserve the original `users`, `contents`, `messages`, and `notices` collections; new collections are added for sessions, reports, visits, communities and one-time actions. Older sessions are invalidated, so sign in again.
-4. Compare your copied .env with the new `server/.env.example`. Add API_URL=http://localhost:4000 if you plan to configure OAuth. The optional variables can stay blank. Node.js 20+ (LTS recommended).
-5. In terminal 1, from the new project root: `cd server`, `npm ci`, `npm run dev`. Expect DevConnect API ready. Confirm http://localhost:4000/api/health returns ok and database true.
-6. In terminal 2, from the new project root: `cd client`, `npm ci`. Copy your old client/.env, or in Command Prompt run `copy .env.example .env`. Run `npm run dev` and open http://localhost:5173. If Vite chooses another port, stop the other process or set CLIENT_URL accordingly.
-7. Log in with your existing DevConnect account; use Settings to complete your developer profile. Verify old posts and projects.
+A full-stack, real-time developer networking and collaboration platform that enables developers to connect, share knowledge, discover projects, and collaborate within a unified community.
 
-New users can start with the .env.example templates instead; set an Atlas MongoDB connection string with a devconnect database name and a secure JWT secret (node -e "console.log(require('crypto').randomBytes(48).toString('hex'))").
+[Live Demo](https://devconnect-hazel.vercel.app/) · [API Documentation](https://dev-connect-api-2taz.onrender.com/docs) · [Report an Issue](https://github.com/2204Utkarsh/Dev_Connect/issues)
 
-Never publish .env files. This archive includes templates only. Use a restricted Atlas database user with read/write access to the intended database. Allow your current public IP, not all IP addresses, for local development.
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 
-## Admin panel
-Register or sign in normally. In a separate terminal in server, run:
+## Overview
+
+DevConnect is designed to bring professional networking, community discussions, project collaboration, and real-time communication together in a single platform for developers.
+
+Built using the MERN stack, the application combines REST APIs, WebSocket-based communication, session management, and a responsive frontend.
+
+## Key Features
+
+### Developer Networking
+
+- Customizable developer profiles
+- Developer discovery
+- Follow and connection requests
+- Profile privacy controls
+
+### Content and Community
+
+- Create posts, discussions, resources, and projects
+- Likes, bookmarks, voting, and nested comments
+- Community-based discussions
+- Trending content
+
+### Project Collaboration
+
+- Discover and publish projects
+- Submit applications and invite collaborators
+- Manage collaboration requests
+
+### Real-Time Communication
+
+- Private messaging powered by Socket.IO
+- Online presence indicators
+- Typing indicators
+- Real-time notifications and read status
+
+### Authentication and Security
+
+- JWT-based authentication
+- Revocable user sessions
+- Role-based access control
+- Protected API endpoints
+
+### Administration
+
+- User and role management
+- Content moderation
+- Report management
+- Platform statistics
+
+### Optional Integrations
+
+- Google and GitHub OAuth
+- Cloudinary image uploads
+- SMTP-based email verification and password recovery
+
+Optional integrations require additional configuration.
+
+## Technology Stack
+
+| Layer             | Technologies                     |
+| ----------------- | -------------------------------- |
+| Frontend          | React, Vite, Redux, Tailwind CSS |
+| Backend           | Node.js, Express.js              |
+| Database          | MongoDB Atlas, Mongoose          |
+| Communication     | Socket.IO, REST API              |
+| Authentication    | JWT, Role-Based Access Control   |
+| API Documentation | Swagger, OpenAPI                 |
+| Frontend Hosting  | Vercel                           |
+| Backend Hosting   | Render                           |
+| Version Control   | Git, GitHub                      |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    U[User] --> F[React Frontend - Vercel]
+    F <-->|REST API| B[Express Backend - Render]
+    F <-->|WebSocket| S[Socket.IO]
+    S --- B
+    B --> M[(MongoDB Atlas)]
+    B --> A[Authentication and Authorization]
+    B -.-> C[Cloudinary - Optional]
+    B -.-> E[OAuth and Email - Optional]
 ```
-npm run admin -- your-existing-account@example.com
+
+## Project Structure
+
+```text
+Dev_Connect/
+├── client/              # React frontend
+├── server/              # Node.js and Express backend
+├── docs/                # Project documentation
+├── FEATURE_STATUS.md    # Feature status and limitations
+├── VERIFICATION.md      # Verification documentation
+├── render.yaml          # Backend deployment configuration
+├── .gitignore
+└── README.md
 ```
-Refresh/sign in again. The Admin menu appears only for an admin. The CLI operates on the database in server/.env; use your own account only. Admins can manage users, roles, content, reports and statistics. There is no hard-coded/default admin password.
 
-## Optional integrations
-### Email
-Configure SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS and SMTP_FROM using your own email provider credentials. Registration sends a verification link; Settings can resend it, and the sign-in screen offers password reset when configured. Links expire after an hour and are single-use. Email verification is not enforced, to keep existing accounts usable while email delivery is unconfigured. OAuth-only accounts use their provider for authentication; setting a local password, changing email and self-removal for OAuth-only accounts are not supported. Email preferences are stored; notification digests are not sent.
-### Cloudinary
-Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET in server/.env. Restart server. Image upload buttons activate automatically. Images used in profiles, posts, projects and chat can be uploaded or referenced by HTTP(S) URLs. The API accepts image files only (JPEG/PNG/WebP/GIF, up to 5 MB); non-image files may be shared by URL, not uploaded directly. Deleting a post does not delete its Cloudinary asset.
-### Google/GitHub OAuth
-Create OAuth applications in their respective developer consoles. Use the backend callback URLs:
-- http://localhost:4000/api/oauth/google/callback
-- http://localhost:4000/api/oauth/github/callback
+## Getting Started
 
-Set GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET or GITHUB_CLIENT_ID/GITHUB_CLIENT_SECRET, API_URL and CLIENT_URL. Use HTTPS URLs in deployment and register those exact callbacks. OAuth buttons appear when credentials are configured. Existing local accounts with the same email are NOT silently linked; sign in using the existing password. The OAuth implementation uses one-time expiring state, PKCE, verified provider email and an expiring exchange code. Provider integration requires live credential testing.
+### Prerequisites
 
-## API
-Open http://localhost:4000/docs for Swagger UI, http://localhost:4000/api/openapi.json for the OpenAPI route catalog. Use login/register response token in Swagger's Authorize dialog (Bearer JWT). The catalog contains endpoint and basic body definitions; it is not a complete typed contract.
-- `/api/me`, users, network, sessions, email/password, forgot/verify/action
-- `/api/content`: post/project/discussion/resource; edit, delete, share, like, bookmark, nested comments, voting, application/invitation/approval
-- `/api/communities`, trending, notifications, messages, stats, upload, report, admin
-- Socket.IO authenticates with the current session token; events: message, notice, read, presence, typing (client emits {to, typing}).
-- Frontend Redux store manages authentication token and theme; view data is fetched via REST. Sessions are revocable, use seven-day JWTs in sessionStorage, and are checked server-side. For a public production launch consider shorter access tokens, secure refresh-cookie rotation and additional security review.
+- Node.js 20 or higher
+- npm
+- MongoDB connection URI
+- Git
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/2204Utkarsh/Dev_Connect.git
+cd Dev_Connect
+```
+
+### Backend Setup
+
+```bash
+cd server
+npm ci
+```
+
+Create a `.env` file using `server/.env.example` as a template and configure the required environment variables.
+
+```bash
+npm run dev
+```
+
+Backend runs at `http://localhost:4000`.
+
+### Frontend Setup
+
+Open another terminal from the project root:
+
+```bash
+cd client
+npm ci
+```
+
+Configure the environment variables using `client/.env.example`.
+
+```bash
+npm run dev
+```
+
+Frontend runs at `http://localhost:5173`.
+
+Never commit environment files containing credentials.
+
+## API Documentation
+
+The backend provides REST APIs for authentication, networking, content, communities, messaging, notifications, and administration.
+
+Swagger UI is available at:
+
+```text
+http://localhost:4000/docs
+```
+
+## Testing
+
+Backend unit tests:
+
+```bash
+cd server
+npm test
+```
+
+Frontend build verification:
+
+```bash
+cd client
+npm run build
+```
+
+For API smoke testing and additional verification instructions, see the existing project documentation. Use a disposable test database for smoke tests.
 
 ## Deployment
-This package includes Vercel/Render starting configuration, not a live deployment.
-- Deploy client with root directory client, build command npm ci && npm run build, output dist. Set VITE_API_URL to backend HTTPS URL.
-- Deploy server with root directory server, build npm ci, start npm start. Use the Atlas URI, strong secret, correct CLIENT_URL/API_URL, and appropriate network policy. Use one server instance until a shared Socket.IO adapter and distributed presence/storage are configured.
-- Keep secrets in platform environment variables. Confirm health endpoint, CORS, OAuth callbacks, SMTP delivery, image upload and Socket.IO using HTTPS. Set up domain/TLS via hosting provider. Do not deploy to production before testing, reviewing privacy/security and implementing monitoring/backup procedures.
-- For backups use Atlas backups if your tier supports them, or MongoDB Database Tools (mongodump/mongorestore) with a restricted backup account, secure encrypted storage and a scheduled job. Test restoring into a separate database first. Automated backup and monitoring services are not provisioned by this ZIP.
 
-## Test
-Backend unit tests: cd server && npm test
-Frontend build: cd client && npm run build
-Manual API smoke checks: start a backend pointing to a **separate disposable test database** (never your real database), then set SMOKE_CONFIRM=disposable, optionally SMOKE_API_URL, and run npm run smoke from server. It creates test accounts and data and exercises HTTP endpoints.
-Manual UI test: login with two accounts in separate browser contexts; test follow/connect/cancel/accept, private profiles, posts, edits, nested replies, bookmarking, discussion votes, project application/invitation, messaging and admin review. Test the mobile layout.
+| Service  | Platform      |
+| -------- | ------------- |
+| Frontend | Vercel        |
+| Backend  | Render        |
+| Database | MongoDB Atlas |
 
-## Scope
-See FEATURE_STATUS.md for what has been added and remaining limitations. This is a portfolio/development release, not an audited production system.
+**Live application:** https://devconnect-hazel.vercel.app/
+
+Initial backend requests may take longer when the hosting service is cold-starting.
+
+## Future Improvements
+
+- Automated CI/CD testing
+- Improved application monitoring
+- Expanded integration and end-to-end testing
+- Distributed WebSocket infrastructure
+- Further security and performance improvements
+
+## Additional Documentation
+
+- [Setup and Upgrade Guide](docs/SETUP_AND_UPGRADE.md)
+- [Feature Status](FEATURE_STATUS.md)
+- [Verification](VERIFICATION.md)
+
+DevConnect is a portfolio project and is not an independently audited production system.
+
+## Author
+
+**Utkarsh Khandelwal**
+
+B.Tech Computer Science and Engineering
+
+[GitHub Profile](https://github.com/2204Utkarsh)
