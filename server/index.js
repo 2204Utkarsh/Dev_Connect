@@ -8,7 +8,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
-import nodemailer from "nodemailer";
+import { createMailer, buildActionMessage } from "./email.js";
 import swaggerUi from "swagger-ui-express";
 import { openapi } from "./openapi.js";
 import { createHash } from "node:crypto";
@@ -143,40 +143,32 @@ async function allowedAuthors(u) {
 async function visibleContent(u, id) {
   return Content.findOne({ _id: id, author: { $in: await allowedAuthors(u) } });
 }
-const mailConfigured = Boolean(process.env.SMTP_HOST && process.env.SMTP_FROM);
-const mailer = mailConfigured
-  ? nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === "true",
-      ...(process.env.SMTP_USER
-        ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }
-        : {}),
-    })
-  : null;
+const mailer = createMailer();
+const mailConfigured = Boolean(mailer);
+
 async function actionMail(u, kind) {
   const raw = random();
-  await Action.deleteMany({ user: u.id, kind });
+
+  await Action.deleteMany({
+    user: u.id,
+    kind,
+  });
+
   await Action.create({
     user: u.id,
     kind,
     digest: digest(raw),
     expiresAt: new Date(Date.now() + 3600000),
   });
+
+  const url = new URL("/", origin);
+
+  url.searchParams.set("action", kind);
+  url.searchParams.set("token", raw);
+
   await mailer.sendMail({
-    from: process.env.SMTP_FROM,
     to: u.email,
-    subject:
-      kind === "verify"
-        ? "Verify your DevConnect email"
-        : "Reset your DevConnect password",
-    text:
-      "Open this link within one hour: " +
-      origin +
-      "/?action=" +
-      kind +
-      "&token=" +
-      raw,
+    ...buildActionMessage(kind, url.toString()),
   });
 }
 async function notify(recipient, actor, body) {
