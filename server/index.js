@@ -12,6 +12,7 @@ import { createMailer, buildActionMessage } from "./email.js";
 import swaggerUi from "swagger-ui-express";
 import { openapi } from "./openapi.js";
 import { createHash } from "node:crypto";
+import { createAuthLimiters } from "./auth-limits.js";
 import {
   User,
   Content,
@@ -71,6 +72,14 @@ const authLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+const {
+  loginIpLimit,
+  loginEmailLimit,
+  forgotIpLimit,
+  forgotEmailLimit,
+  verifyUserLimit,
+  registerIpLimit,
+} = createAuthLimiters();
 const getToken = (q) =>
   q.headers.authorization?.startsWith("Bearer ")
     ? q.headers.authorization.slice(7)
@@ -206,6 +215,7 @@ app.get("/api/config", (q, r) =>
 app.post(
   "/api/register",
   authLimit,
+  registerIpLimit,
   wrap(async (q, r) => {
     const { name, username, email, password } = q.body;
     if (
@@ -236,6 +246,8 @@ app.post(
 app.post(
   "/api/login",
   authLimit,
+  loginIpLimit,
+  loginEmailLimit,
   wrap(async (q, r) => {
     const u = await User.findOne({
       email: str(q.body.email, 254).toLowerCase(),
@@ -252,6 +264,8 @@ app.post(
 );
 app.post(
   "/api/forgot",
+  forgotIpLimit,
+  forgotEmailLimit,
   authLimit,
   wrap(async (q, r) => {
     if (!mailer) return fail(r, "Email delivery is not configured", 503);
@@ -499,6 +513,7 @@ app.get(
 app.post(
   "/api/verify",
   authLimit,
+  verifyUserLimit,
   wrap(async (q, r) => {
     if (!mailer) return fail(r, "Email delivery is not configured", 503);
     const u = await User.findById(q.user.id).select("+email");
