@@ -196,6 +196,36 @@ async function notify(recipient, actor, body) {
 app.get("/api/health", (q, r) =>
   r.json({ ok: true, database: mongoose.connection.readyState === 1 }),
 );
+app.get("/api/auth-cookie-probe", (q, r) => {
+  const received = (q.headers.cookie || "")
+    .split(";")
+    .some((part) => part.trim() === "dc-probe=1");
+
+  const options = {
+    httpOnly: true,
+    secure: origin.startsWith("https://"),
+    sameSite: "strict",
+    path: "/api/auth-cookie-probe",
+  };
+
+  r.set("Cache-Control", "private, no-store");
+  r.set("CDN-Cache-Control", "no-store");
+  r.set("Vercel-CDN-Cache-Control", "no-store");
+
+  if (received) {
+    r.clearCookie("dc-probe", options);
+  } else {
+    r.cookie("dc-probe", "1", {
+      ...options,
+      maxAge: 120000,
+    });
+  }
+
+  r.json({
+    ok: true,
+    cookieReceived: received,
+  });
+});
 app.get("/api/config", (q, r) =>
   r.json({
     email: mailConfigured,

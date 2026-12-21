@@ -1,1 +1,11 @@
-{"framework":"vite","buildCommand":"npm run build","outputDirectory":"dist"}
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/auth-cookie-probe",
+      "destination": "https://dev-connect-api-2taz.onrender.com/api/auth-cookie-probe"
+    }
+  ]
+}
