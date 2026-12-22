@@ -17,6 +17,31 @@ DevConnect is designed to bring professional networking, community discussions, 
 
 Built using the MERN stack, the application combines REST APIs, WebSocket-based communication, session management, and a responsive frontend.
 
+
+## Application Screenshots
+
+### Developer Feed
+![Developer Feed](docs/screenshots/feed.png)
+
+### Developer Profile
+![Developer Profile](docs/screenshots/profile.png)
+
+### Project Collaboration
+![Project Collaboration](docs/screenshots/projects.png)
+
+### Developer Network
+![Developer Network](docs/screenshots/network.png)
+
+### Communities
+![Communities](docs/screenshots/communities.png)
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin.png)
+
+### Authentication
+![Login Page](docs/screenshots/login.png)
+
+
 ## Key Features
 
 ### Developer Networking
