@@ -1,5 +1,7 @@
 # DevConnect 2.0
 
+[![DevConnect CI](https://github.com/2204Utkarsh/Dev_Connect/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/2204Utkarsh/Dev_Connect/actions/workflows/ci.yml)
+
 A full-stack, real-time developer networking and collaboration platform that enables developers to connect, share knowledge, discover projects, and collaborate within a unified community.
 
 [Live Demo](https://devconnect-hazel.vercel.app/) · [API Documentation](https://dev-connect-api-2taz.onrender.com/docs) · [Report an Issue](https://github.com/2204Utkarsh/Dev_Connect/issues)
@@ -17,30 +19,35 @@ DevConnect is designed to bring professional networking, community discussions, 
 
 Built using the MERN stack, the application combines REST APIs, WebSocket-based communication, session management, and a responsive frontend.
 
-
 ## Application Screenshots
 
 ### Developer Feed
+
 ![Developer Feed](docs/screenshots/feed.png)
 
 ### Developer Profile
+
 ![Developer Profile](docs/screenshots/profile.png)
 
 ### Project Collaboration
+
 ![Project Collaboration](docs/screenshots/projects.png)
 
 ### Developer Network
+
 ![Developer Network](docs/screenshots/network.png)
 
 ### Communities
+
 ![Communities](docs/screenshots/communities.png)
 
 ### Admin Dashboard
+
 ![Admin Dashboard](docs/screenshots/admin.png)
 
 ### Authentication
-![Login Page](docs/screenshots/login.png)
 
+![Login Page](docs/screenshots/login.png)
 
 ## Key Features
 
